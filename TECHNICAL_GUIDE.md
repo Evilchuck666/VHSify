@@ -78,7 +78,7 @@ ffmpeg -i "clip_vhs.avi" -c copy "clip_vhs.mkv"
 - **`ffprobe` returns `N/A`** → the source file or container is problematic. Try `ffmpeg -i input -c copy fixed.mkv`, then run the script again.
 - **`ffmpeg`/`sox` not found** → install them (see [Requirements](README.md#-requirements)) and make sure they're in your `PATH`.
 - **Paths with spaces** → always wrap them in quotes: `"My Videos/clip.mp4"`.
-- **`Permission denied` on Linux/macOS** → `chmod +x vhsify.sh`, or run it as `bash vhsify.sh`.
+- **`Permission denied` on GNU/Linux and macOS** → `chmod +x vhsify.sh`, or run it as `bash vhsify.sh`.
 - **"running scripts is disabled" on Windows** → `Unblock-File .\vhsify.ps1` or `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`.
 - **Emoji/Unicode look broken on Windows** → use **PowerShell 7** in **Windows Terminal**.
 - **`The "mapping" option is deprecated` warning** → harmless on recent FFmpeg; the old syntax is kept so the script also works with older FFmpeg versions.
