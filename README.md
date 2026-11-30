@@ -1,6 +1,6 @@
 # 📼 VHSify
 
-![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20GNU%2FLinux%20%7C%20macOS-blue)
+![Platform](https://img.shields.io/badge/platform-GNU%2FLinux%20%7C%20Windows%20%7C%20macOS-blue)
 ![Bash](https://img.shields.io/badge/Bash-%3E%3D3.2-blue)
 ![PowerShell](https://img.shields.io/badge/PowerShell-%3E%3D5.1-blue)
 ![Requires](https://img.shields.io/badge/requires-FFmpeg%2C%20SoX-blue)
@@ -8,12 +8,12 @@
 [![Latest release](https://img.shields.io/github/v/release/Evilchuck666/VHSify?label=download&sort=semver)](https://github.com/Evilchuck666/VHSify/releases/latest)
 [![Build and tests](https://github.com/Evilchuck666/VHSify/actions/workflows/release.yaml/badge.svg?branch=main)](https://github.com/Evilchuck666/VHSify/actions/workflows/release.yaml)
 
-**Turn any video into a worn-out VHS tape.**
+**A little wear on the tape.**
 
 VHSify adds chroma bleed, soft luma, film grain, tracking jitter and tape hiss.
 It's a small script that runs **FFmpeg** for the picture and **SoX** for the
 sound, then muxes both into a lossless AVI (UTVideo + PCM float) that you can
-transcode however you like. Runs on **GNU/Linux**, **macOS** and **Windows**.
+transcode however you like. Runs on **GNU/Linux**, **Windows** and **macOS**.
 
 🌐 **Website:** https://evilchuck666.github.io/VHSify/
 
@@ -180,7 +180,7 @@ An **array of paths**. Relative paths are resolved from the current folder.
 
 - **FFmpeg** (includes `ffprobe`) in your `PATH`.
 - **SoX** in your `PATH`.
-- Optional, Linux/macOS: **jq** or **python3** to read JSON lists (plain text lists need nothing).
+- Optional, GNU/Linux and macOS: **jq** or **python3** to read JSON lists (plain text lists need nothing).
 
 | Platform | Install |
 |---|---|
