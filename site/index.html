@@ -29,7 +29,16 @@
 <section id="overview" class="features" aria-label="What you can do"><article><span class="feature-number">01</span><h3>Picture and sound</h3><p>Combine softened chroma, grain and horizontal jitter with filtered audio and tape noise.</p></article>
 <article><span class="feature-number">02</span><h3>A lossless intermediate</h3><p>Export UTVideo and PCM float in AVI, ready for your next editing or encoding step.</p></article>
 <article><span class="feature-number">03</span><h3>Single files or a batch</h3><p>Process files individually or from a list, with output kept separate from your source.</p></article></section>
-<section id="start" class="start" aria-labelledby="start-title"><div><p class="eyebrow">Get started</p><h2 id="start-title">Make your first tape</h2><p>Download the scripts for your operating system and install FFmpeg and SoX. Follow the README for shell requirements, input lists and output options.</p>
+<section id="start" class="start" aria-labelledby="start-title"><div><p class="eyebrow">Get started</p><h2 id="start-title">Make your first tape</h2><p>Install VHSify with one command, or download the scripts for your operating system, and install FFmpeg and SoX. Follow the README for shell requirements, input lists and output options.</p>
+<div class="quick-install"><h3>Quick install</h3>
+<p class="install-label">GNU/Linux &amp; macOS</p>
+<pre><code>curl -fsSL https://evilchuck666.github.io/VHSify/install.sh | sh
+# or
+wget -qO- https://evilchuck666.github.io/VHSify/install.sh | sh</code></pre>
+<p class="install-label">Windows (PowerShell)</p>
+<pre><code>irm https://evilchuck666.github.io/VHSify/install.ps1 | iex</code></pre>
+<p class="install-note">Arch Linux and derivatives get a <code>vhsify</code> pacman package built with makepkg, which also brings FFmpeg and SoX; other systems get the release's script, checked against its SHA-256 checksum. Either way you end up with a <code>vhsify</code> command and a shortcut that opens VHSify in a terminal. Read <a href="https://github.com/Evilchuck666/VHSify/blob/main/site/install.sh">install.sh</a> or <a href="https://github.com/Evilchuck666/VHSify/blob/main/site/install.ps1">install.ps1</a> first if you like.</p></div>
+<h3 class="manual-title">Or download it yourself</h3>
 <ul class="downloads" aria-label="Download VHSify for your system">
 <li><a class="button secondary" href="https://github.com/Evilchuck666/VHSify/releases/latest/download/VHSify-linux.tar.gz"><span class="download-label"><svg class="os-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 9C6 11 5 14 5 17c0 3 3 4 7 4s7-1 7-4c0-3-1-6-3-8V6a4 4 0 0 0-8 0z" fill="currentColor"/><ellipse cx="12" cy="15" rx="4" ry="5" fill="var(--bg)"/><ellipse cx="10.5" cy="6.5" rx="1" ry="1.5" fill="var(--bg)"/><ellipse cx="13.5" cy="6.5" rx="1" ry="1.5" fill="var(--bg)"/><path d="m9 9 3-2 3 2-3 2zM3 20l4-2 3 4H3zm18 0-4-2-3 4h7z" fill="currentColor"/></svg><span>GNU/Linux<small>.tar.gz</small></span></span><span aria-hidden="true">↓</span></a></li>
 <li><a class="button secondary" href="https://github.com/Evilchuck666/VHSify/releases/latest/download/VHSify-windows.zip"><span class="download-label"><svg class="os-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="m2 5 9-1.3v7.5H2zm10-1.5L22 2v9.2H12zM2 12.5h9V20l-9-1.3zm10 0h10V22l-10-1.5z"/></svg><span>Windows<small>.zip</small></span></span><span aria-hidden="true">↓</span></a></li>

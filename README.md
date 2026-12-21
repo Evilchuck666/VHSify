@@ -51,6 +51,45 @@ VHSify's actual processing-step report for the sample video, rendered from its r
 
 ## 📥 Download
 
+### ⚡ Quick install
+
+One command installs the latest VHSify as a `vhsify` command, plus a shortcut that
+opens a terminal, asks for a video (drag it onto the window) and stays open until
+you press Enter.
+
+**GNU/Linux and macOS**, in a terminal:
+
+```bash
+curl -fsSL https://evilchuck666.github.io/VHSify/install.sh | sh
+# or: wget -qO- https://evilchuck666.github.io/VHSify/install.sh | sh
+```
+
+**Windows**, in PowerShell:
+
+```powershell
+irm https://evilchuck666.github.io/VHSify/install.ps1 | iex
+```
+
+What the scripts install:
+
+- **Arch Linux and derivatives:** a `vhsify` pacman package, built with `makepkg`
+  from [packaging/arch/PKGBUILD](packaging/arch/PKGBUILD); pacman also installs
+  FFmpeg and SoX.
+- **Other GNU/Linux distributions:** `~/.local/bin/vhsify` and a VHSify entry in
+  your application menu.
+- **macOS:** `~/.local/bin/vhsify` and `VHSify.app` in your `Applications` folder.
+- **Windows:** `vhsify.ps1` in `%LOCALAPPDATA%\Programs\VHSify`, a `vhsify`
+  command on your PATH, and VHSify shortcuts in the Start menu and on the desktop.
+  Drop a video on the desktop shortcut to process it.
+
+Except on Arch Linux, install FFmpeg and SoX yourself (see
+[Requirements](#-requirements)); the scripts tell you the command if they are
+missing. Run the command again to update. You can read
+[install.sh](site/install.sh) and [install.ps1](site/install.ps1) before
+running them.
+
+### 📦 Manual download
+
 | Platform | Latest stable release |
 | --- | --- |
 | GNU/Linux | [Download](https://github.com/Evilchuck666/VHSify/releases/latest/download/VHSify-linux.tar.gz) |

@@ -93,3 +93,32 @@ To publish a release:
 2. Go to **Actions → Test and release → Run workflow** and enter the version (e.g. `1.0.1`, without the `v`).
 
 The workflow tests everything, packages `VHSify-linux.tar.gz`, `VHSify-macos.tar.gz` and `VHSify-windows.zip`, generates `SHA256SUMS.txt`, and creates the `vX.Y.Z` tag and GitHub release with auto‑generated notes.
+
+### Install scripts
+
+`site/install.sh` (GNU/Linux and macOS) and `site/install.ps1` (Windows), served by the
+project page (see [Quick install](README.md#-quick-install)), install the latest
+release:
+
+- **Arch Linux and derivatives:** VHSify has no AUR package, so `install.sh` builds
+  `packaging/arch/PKGBUILD` with `makepkg` as a local `vhsify` package. It sets
+  `pkgver` to the latest release and fills in the checksums: the release archive's
+  from `SHA256SUMS.txt`, the other files' from the copies it downloads. pacman
+  installs FFmpeg, SoX and `libebur128`, which Arch's `sox` 14.8.0.1-2 needs but
+  doesn't depend on.
+- **Other distributions and macOS:** the release archive, checked against
+  `SHA256SUMS.txt`, with `vhsify.sh` as `~/.local/bin/vhsify`. GNU/Linux gets the
+  menu entry `packaging/vhsify.desktop`; macOS gets `~/Applications/VHSify.app`,
+  which opens Terminal.
+- **Windows:** `vhsify.ps1` in `%LOCALAPPDATA%\Programs\VHSify`, `bin\vhsify.cmd` on the
+  user's PATH (it runs the script with `-ExecutionPolicy Bypass`, so the policy
+  stays as it is), and Start menu and desktop shortcuts that open PowerShell with
+  `-NoExit`.
+
+The menu entry and the app run `packaging/vhsify-session`, which runs `vhsify`
+(asking for a video when it gets none) and waits for Enter, so the window stays
+open. The icons in `packaging/icons` are `site/favicon.svg` with its text turned into
+paths, as SVG, a 1024-pixel PNG (for the macOS `.icns`) and a Windows `.ico`. The
+scripts download these files from the release's tag, or from `main` for a release
+that predates them. `.github/workflows/installers.yaml` runs the scripts on every
+platform, on pushes that change them and weekly.
