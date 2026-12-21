@@ -1,0 +1,33 @@
+# VHSify has no AUR package: site/install.sh builds this PKGBUILD as a local pacman
+# package on Arch Linux and derivatives. It sets pkgver to the latest release and
+# replaces the @...@ checksums: the release archive's from that release's
+# SHA256SUMS.txt, the others from the files next to this one, which it downloads
+# from the same tag.
+pkgname=vhsify
+pkgver=1.1.1
+pkgrel=1
+pkgdesc='Give any video a worn-out VHS look (video and audio) with FFmpeg and SoX'
+arch=('any')
+url='https://github.com/Evilchuck666/VHSify'
+license=('GPL-3.0-only')
+# sox 14.8.0.1-2 links libebur128 without depending on it, so sox fails to start
+# where nothing else installed it.
+depends=('bash' 'ffmpeg' 'sox' 'libebur128')
+optdepends=('jq: read JSON video lists'
+            'python: read JSON video lists without jq')
+source=("VHSify-linux-$pkgver.tar.gz::$url/releases/download/v$pkgver/VHSify-linux.tar.gz"
+        'vhsify-session' 'vhsify.desktop' 'vhsify.svg')
+sha256sums=('@ARCHIVE_SHA256@' '@SESSION_SHA256@' '@DESKTOP_SHA256@' '@ICON_SHA256@')
+
+package() {
+    cd "$srcdir/VHSify-linux"
+    install -Dm755 vhsify.sh "$pkgdir/usr/bin/vhsify"
+    # Packages before 1.1.1 have no TECHNICAL_GUIDE.md.
+    for doc in README.md TECHNICAL_GUIDE.md; do
+        if [ -f "$doc" ]; then install -Dm644 "$doc" -t "$pkgdir/usr/share/doc/$pkgname/"; fi
+    done
+    install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+    install -Dm755 "$srcdir/vhsify-session" "$pkgdir/usr/lib/$pkgname/vhsify-session"
+    install -Dm644 "$srcdir/vhsify.desktop" "$pkgdir/usr/share/applications/vhsify.desktop"
+    install -Dm644 "$srcdir/vhsify.svg" "$pkgdir/usr/share/icons/hicolor/scalable/apps/vhsify.svg"
+}

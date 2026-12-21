@@ -1,0 +1,30 @@
+#!/bin/sh
+# Run VHSify in the terminal window that its menu entry (GNU/Linux) or VHSify.app
+# (macOS) opened, then keep the window open so its messages can be read. Videos
+# dropped on the launcher arrive as arguments; without any, vhsify asks for one
+# (drag the file onto the window).
+
+# Menus and Terminal.app may start this without the folders where the install
+# script, Homebrew or MacPorts put vhsify, FFmpeg and SoX.
+for dir in /opt/local/bin /usr/local/bin /opt/homebrew/bin "$HOME/.local/bin"; do
+    if [ -d "$dir" ]; then
+        case ":$PATH:" in
+            *":$dir:"*) ;;
+            *) PATH="$dir:$PATH" ;;
+        esac
+    fi
+done
+export PATH
+
+if command -v vhsify >/dev/null 2>&1; then
+    vhsify "$@"
+    status=$?
+else
+    echo "vhsify was not found. Install it again with:"
+    echo "  curl -fsSL https://evilchuck666.github.io/VHSify/install.sh | sh"
+    status=127
+fi
+
+printf '\nPress Enter to close this window.'
+read -r _ || true
+exit "$status"

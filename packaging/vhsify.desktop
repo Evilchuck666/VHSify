@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=VHSify
+GenericName=VHS video effect
+Comment=Give a video a worn-out VHS look with FFmpeg and SoX
+Exec=/usr/lib/vhsify/vhsify-session %F
+Icon=vhsify
+Terminal=true
+Categories=AudioVideo;Video;
+Keywords=vhs;video;retro;tape;ffmpeg;sox;
