@@ -1,0 +1,190 @@
+name: Test install scripts
+
+# Checks site/install.sh, site/install.ps1 and the files in packaging/, and runs the
+# scripts on every system they support, from this commit, the way the documented
+# one-liners do (the script read from stdin, as with 'curl ... | sh' and
+# 'irm ... | iex'). They install the latest published release, so the weekly run also
+# catches breakage outside this repository (the Arch packages, Homebrew paths). Run it
+# by hand after a release:
+#   gh workflow run installers.yaml -R Evilchuck666/VHSify
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'site/install.sh'
+      - 'site/install.ps1'
+      - 'packaging/**'
+      - '.github/workflows/installers.yaml'
+  pull_request:
+    paths:
+      - 'site/install.sh'
+      - 'site/install.ps1'
+      - 'packaging/**'
+      - '.github/workflows/installers.yaml'
+  schedule:
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# The JavaScript actions below run on Node 24.
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: 'true'
+
+concurrency:
+  group: installers-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    name: Check the scripts
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      # Windows PowerShell decodes what 'irm' downloads without knowing its charset.
+      - name: ASCII only
+        shell: bash
+        run: |
+          if LC_ALL=C grep -nP '[^\x00-\x7F]' site/install.sh site/install.ps1 \
+            packaging/vhsify-session packaging/vhsify.desktop packaging/arch/PKGBUILD; then
+            echo "::error::The install scripts and packaging files must be ASCII only."
+            exit 1
+          fi
+
+      - name: Check install.sh and the launcher
+        run: |
+          sh -n site/install.sh
+          sh -n packaging/vhsify-session
+          shellcheck -s sh site/install.sh packaging/vhsify-session
+
+      - name: Check the menu entry
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y desktop-file-utils
+          desktop-file-validate packaging/vhsify.desktop
+
+      - name: Parse install.ps1
+        shell: pwsh
+        run: |
+          $errors = $null
+          [System.Management.Automation.Language.Parser]::ParseFile("$PWD/site/install.ps1", [ref]$null, [ref]$errors) | Out-Null
+          if ($errors) { $errors | Format-List; exit 1 }
+
+  install:
+    name: Install (${{ matrix.os }})
+    needs: lint
+    strategy:
+      fail-fast: false
+      matrix:
+        # The macOS package is the same script for Intel and Apple Silicon.
+        os: [ubuntu-24.04, macos-15, windows-2025]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Install FFmpeg and SoX (GNU/Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get -o Acquire::Retries=3 update
+          sudo apt-get -o Acquire::Retries=3 install --no-install-recommends -y \
+            ffmpeg sox desktop-file-utils
+
+      - name: Run install.sh
+        if: runner.os != 'Windows'
+        run: sh < site/install.sh
+
+      - name: Check the files and convert a clip (GNU/Linux)
+        if: runner.os == 'Linux'
+        run: |
+          entry="$HOME/.local/share/applications/vhsify.desktop"
+          desktop-file-validate "$entry"
+          test -s "$HOME/.local/share/icons/hicolor/scalable/apps/vhsify.svg"
+          test -x "$HOME/.local/share/vhsify/vhsify-session"
+          "$HOME/.local/bin/vhsify" --version
+          cd "$RUNNER_TEMP"
+          ffmpeg -loglevel error -f lavfi -i testsrc=size=320x240:rate=25:duration=1 \
+            -f lavfi -i sine=frequency=440:duration=1 -shortest clip.mp4
+          "$HOME/.local/bin/vhsify" clip.mp4
+          test "$(ffprobe -v error -show_entries stream=codec_name -of csv=p=0 clip_vhs.avi | sort | tr '\n' ' ')" = "pcm_f32le utvideo "
+          printf '\n' | "$HOME/.local/share/vhsify/vhsify-session" --version
+
+      - name: Check the app bundle and the command (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          app="$HOME/Applications/VHSify.app"
+          plutil -lint "$app/Contents/Info.plist"
+          test -x "$app/Contents/MacOS/VHSify"
+          test -s "$app/Contents/Resources/vhsify.icns"
+          "$HOME/.local/bin/vhsify" --version
+          printf '\n' | "$HOME/.local/share/vhsify/vhsify-session" --version
+
+      # Windows PowerShell 5.1, the oldest version the script supports.
+      - name: Run install.ps1 and the command (Windows)
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Get-Content -Raw site/install.ps1 | Invoke-Expression
+          $dir = Join-Path $env:LOCALAPPDATA 'Programs\VHSify'
+          $bin = Join-Path $dir 'bin'
+          $expected = @(
+            (Join-Path $dir 'vhsify.ps1'),
+            (Join-Path $dir 'vhsify.ico'),
+            (Join-Path $bin 'vhsify.cmd'),
+            (Join-Path ([Environment]::GetFolderPath('Programs')) 'VHSify.lnk'),
+            (Join-Path ([Environment]::GetFolderPath('Desktop')) 'VHSify.lnk')
+          )
+          foreach ($path in $expected) {
+            if (-not (Test-Path $path)) { throw "Missing $path" }
+          }
+          if (([Environment]::GetEnvironmentVariable('Path', 'User') -split ';') -notcontains $bin) {
+            throw "$bin is not on the user PATH"
+          }
+          $version = (& (Join-Path $bin 'vhsify.cmd') -Version) -join ' '
+          Write-Host $version
+          if ($version -notmatch '^VHSify \d+\.\d+\.\d+$') { throw "Unexpected version output: $version" }
+
+  # Arch Linux: install.sh builds packaging/arch/PKGBUILD with makepkg.
+  install-arch:
+    name: Install (Arch Linux, makepkg)
+    needs: lint
+    runs-on: ubuntu-24.04
+    container: archlinux:base-devel
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      # makepkg refuses root, and the script asks sudo for pacman.
+      - name: Add a user with sudo
+        run: |
+          pacman -Syu --noconfirm --needed sudo
+          useradd -m player
+          echo 'player ALL=(ALL) NOPASSWD: ALL' > /etc/sudoers.d/player
+
+      - name: Run install.sh
+        run: su player -c "sh < '$GITHUB_WORKSPACE/site/install.sh'"
+
+      - name: Check the package and convert a clip
+        run: |
+          pacman -Q vhsify ffmpeg sox
+          test -f /usr/share/applications/vhsify.desktop
+          test -f /usr/share/icons/hicolor/scalable/apps/vhsify.svg
+          test -x /usr/lib/vhsify/vhsify-session
+          su player -c 'cd /tmp &&
+            ffmpeg -loglevel error -f lavfi -i testsrc=size=320x240:rate=25:duration=1 clip.mp4 &&
+            vhsify clip.mp4 &&
+            test -s clip_vhs.avi'
